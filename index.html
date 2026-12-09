@@ -9,8 +9,8 @@
 html[data-theme="dark"]{--bg-body:#0f172a;--bg-surface:#1e293b;--bg-card:#1e293b;--bg-subtle:#0f172a;--bg-input:#0f172a;--border-color:#334155;--border-strong:#475569;--text-primary:#f8fafc;--text-secondary:#cbd5e1;--text-muted:#94a3b8;--accent:#2563eb;--accent-light:#38bdf8;--ml-gold:#eab308;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
 html[data-theme="light"]{--bg-body:#f8fafc;--bg-surface:#ffffff;--bg-card:#ffffff;--bg-subtle:#f1f5f9;--bg-input:#ffffff;--border-color:#cbd5e1;--border-strong:#94a3b8;--text-primary:#0f172a;--text-secondary:#334155;--text-muted:#64748b;--accent:#1d4ed8;--accent-light:#1d4ed8;--ml-gold:#eab308;--success:#059669;--warning:#d97706;--danger:#dc2626}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg-body);color:var(--text-primary)}
-.topbar{position:sticky;top:0;z-index:50;background:var(--bg-surface);border-bottom:1px solid var(--border-color);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg-body);color:var(--text-primary);overflow-x:hidden}
+.topbar{background:var(--bg-surface);border-bottom:1px solid var(--border-color);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .badge{background:var(--ml-gold);color:#111827;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.5px;white-space:nowrap}
 .topbar h1{font-size:18px;margin:0;line-height:1.2}
 .topbar p{margin:2px 0 0;font-size:12px;color:var(--text-muted)}
@@ -22,8 +22,8 @@ button,select,input{font-family:inherit}
 .btn.small{padding:5px 9px;font-size:12px}
 select,input[type=text]{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:8px;padding:9px 10px;font-size:14px}
 select:focus,input:focus{outline:2px solid var(--accent-light)}
-.tabs-bar{position:sticky;top:0;z-index:40;display:flex;gap:6px;padding:10px 20px;background:var(--bg-body);border-bottom:1px solid var(--border-color);flex-wrap:wrap}
-.tab-btn{background:var(--bg-surface);border:1px solid var(--border-color);color:var(--text-secondary);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
+.tabs-bar{position:sticky;top:0;z-index:40;display:flex;gap:6px;padding:10px 12px;background:var(--bg-body);border-bottom:1px solid var(--border-color);flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tab-btn{flex:0 0 auto;white-space:nowrap;background:var(--bg-surface);border:1px solid var(--border-color);color:var(--text-secondary);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
 .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 main{padding:20px;max-width:1400px;margin:0 auto}
 .tab-panel{display:none}
@@ -77,15 +77,22 @@ tr.neg td{color:var(--danger)}
 .final-card .value{font-size:18px;font-weight:800;margin-top:5px}
 #boxExtratoTexto{width:100%;min-height:260px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre}
 canvas.chart{width:100%;max-width:900px;height:420px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;display:block}
-#chartTooltip{position:fixed;z-index:100;display:none;pointer-events:none;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px;line-height:1.5}
+#chartTooltip{position:fixed;z-index:100;display:none;pointer-events:none;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:min(320px,calc(100vw - 24px));line-height:1.5}
 #toast{position:fixed;bottom:20px;right:20px;z-index:200;background:var(--success);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .diag{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border-color);background:var(--bg-subtle)}
 .diag.danger{border-color:var(--danger);color:var(--danger)}
 .diag.warn{border-color:var(--warning);color:var(--warning)}
 .diag.ok{border-color:var(--success);color:var(--success)}
-.scroll-x{overflow-x:auto}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll-x table{min-width:640px}
+.scroll-x table th,.scroll-x table td{white-space:nowrap}
+.scroll-x table th:first-child,.scroll-x table td:first-child{white-space:normal;min-width:140px}
+.chart-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+canvas.chart{height:auto}
 @media(max-width:1100px){.kpi-strip{grid-template-columns:repeat(3,1fr)}.final-grid{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:768px){main{padding:14px 12px}section.card{padding:14px}.kpi .value{font-size:18px}.topbar{padding:12px}.top-actions{margin-left:0;width:100%}.top-actions .btn,.top-actions select{flex:1 1 auto;min-height:44px}#gridUfsForaSP{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}select,input[type=text]{font-size:16px;min-height:44px}.btn{min-height:44px}.btn.small{min-height:40px}.uf-item input[type=checkbox],.checkline input[type=checkbox]{width:20px;height:20px;min-width:20px}}
 @media(max-width:640px){.kpi-strip{grid-template-columns:repeat(2,1fr)}.topbar h1{font-size:15px}}
+@media(max-width:480px){.kpi-strip{grid-template-columns:1fr}.kpi.highlight-main{grid-column:1/-1}.final-grid{grid-template-columns:1fr}#gridUfsForaSP{grid-template-columns:1fr}main{padding:12px 10px}#toast{left:12px;right:12px;bottom:12px;text-align:center}section.card h2{font-size:16px}.topbar h1{font-size:15px}}
 </style>
 </head>
 <body>
@@ -232,9 +239,9 @@ canvas.chart{width:100%;max-width:900px;height:420px;background:var(--bg-subtle)
   <section class="card">
     <h2>Seção C: Gráficos Interativos</h2>
     <h3>Gráfico 1: Decomposição do Preço de Venda (SP) — Pizza Interativa</h3>
-    <canvas class="chart" id="chartPizza" width="900" height="420"></canvas>
+    <div class="chart-wrap"><canvas class="chart" id="chartPizza" width="900" height="420"></canvas></div>
     <h3 style="margin-top:20px">Gráfico 2: Análise Comparativa por Estado (UFs Selecionadas)</h3>
-    <canvas class="chart" id="chartBarras" width="900" height="420"></canvas>
+    <div class="chart-wrap"><canvas class="chart" id="chartBarras" width="900" height="420"></canvas></div>
     <p class="hint">Passe o mouse sobre as fatias e as barras para ver os detalhes.</p>
   </section>
 </div>
@@ -709,10 +716,28 @@ function desenharGraficosInterativos(){
   desenharPizza(res);
   desenharBarras(res);
 }
+function dimensionarCanvas(cv, alturaMin, proporcao, larguraMin){
+  const wrap = cv.closest(".chart-wrap") || cv.parentElement;
+  const larguraVisivel = (wrap && wrap.clientWidth) || cv.clientWidth || 900;
+  const w = Math.max(larguraMin || 0, Math.max(280, Math.round(larguraVisivel)));
+  let h = Math.max(alturaMin, Math.round(w * proporcao));
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+  return { w: cv.width, h: cv.height };
+}
+function ligarToque(cv){
+  if (cv._toqueLigado) return; cv._toqueLigado = true;
+  const tocar = (e) => { if (!cv.onmousemove) return; const t = e.touches[0]; if (!t) return; cv.onmousemove({ clientX: t.clientX, clientY: t.clientY }); };
+  cv.addEventListener("touchstart", (e) => { tocar(e); e.preventDefault(); }, { passive:false });
+  cv.addEventListener("touchmove", (e) => { tocar(e); e.preventDefault(); }, { passive:false });
+  cv.addEventListener("touchend", () => { if (cv.onmouseleave) cv.onmouseleave(); });
+}
 function desenharPizza(res){
   const cv = $("chartPizza"); if (!cv) return;
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height;
+  const dim = dimensionarCanvas(cv, 420, 0.47);
+  let W = dim.w, H = dim.h;
+  if (W < 620){ H = 560; if (cv.height !== 560) cv.height = 560; }
   ctx.clearRect(0,0,W,H);
   const p = res.p, c = res.c1, preco = res.sugeridoSP;
   const fatias = [
@@ -726,7 +751,8 @@ function desenharPizza(res){
     { nome:"Lucro Líquido", valor:c.lucro, cor:"#10b981" }
   ];
   const total = fatias.reduce((s,f)=>s+Math.max(0,f.valor),0) || 1;
-  const cx = W*0.36, cy = H/2, raio = Math.min(W,H)*0.36;
+  const estreito = W < 620;
+  const cx = estreito ? W/2 : W*0.36, cy = estreito ? H*0.30 : H/2, raio = estreito ? Math.min(W, H*0.62)*0.30 : Math.min(W,H)*0.36;
   let ang = -Math.PI/2;
   pizzaFatias = fatias.map(f => {
     const frac = Math.max(0,f.valor)/total;
@@ -745,17 +771,33 @@ function desenharPizza(res){
   });
   ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
   ctx.font = "bold 16px system-ui, sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("Preço Sugerido SP: R$ " + fmtBRL(preco), cx, cy - 6);
-  ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = cssVar("--text-secondary") || "#cbd5e1";
-  ctx.fillText("Total das fatias: R$ " + fmtBRL(total), cx, cy + 16);
+  if (estreito){
+    ctx.fillText("Preço Sugerido SP: R$ " + fmtBRL(preco), W/2, 20);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = cssVar("--text-secondary") || "#cbd5e1";
+    ctx.fillText("Total das fatias: R$ " + fmtBRL(total), W/2, 40);
+  } else {
+    ctx.fillText("Preço Sugerido SP: R$ " + fmtBRL(preco), cx, cy - 6);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = cssVar("--text-secondary") || "#cbd5e1";
+    ctx.fillText("Total das fatias: R$ " + fmtBRL(total), cx, cy + 16);
+  }
   // Legenda
   ctx.textAlign = "left"; ctx.font = "12px system-ui, sans-serif";
-  pizzaFatias.forEach((f,i) => {
-    const y = 30 + i*24;
-    ctx.fillStyle = f.cor; ctx.fillRect(W*0.66, y-10, 12, 12);
-    ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
-    ctx.fillText(f.nome.slice(0,42) + " — R$ " + fmtBRL(f.valor) + " (" + fmtPct(f.pct) + ")", W*0.66+18, y);
-  });
+  if (estreito){
+    pizzaFatias.forEach((f,i) => {
+      const col = i % 2, row = Math.floor(i/2);
+      const lx = W*0.04 + col*(W*0.48), y = H*0.60 + row*26;
+      ctx.fillStyle = f.cor; ctx.fillRect(lx, y-10, 12, 12);
+      ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
+      ctx.fillText(f.nome.slice(0,26) + " — R$ " + fmtBRL(f.valor) + " (" + fmtPct(f.pct) + ")", lx+18, y);
+    });
+  } else {
+    pizzaFatias.forEach((f,i) => {
+      const y = 30 + i*24;
+      ctx.fillStyle = f.cor; ctx.fillRect(W*0.66, y-10, 12, 12);
+      ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
+      ctx.fillText(f.nome.slice(0,42) + " — R$ " + fmtBRL(f.valor) + " (" + fmtPct(f.pct) + ")", W*0.66+18, y);
+    });
+  }
   cv.onmousemove = (e) => {
     const r = cv.getBoundingClientRect();
     const x = (e.clientX - r.left) * (cv.width / r.width);
@@ -772,11 +814,13 @@ function desenharPizza(res){
     } else { cv._hoverIdx = undefined; esconderTooltip(); }
   };
   cv.onmouseleave = () => { cv._hoverIdx = undefined; desenharPizza(res); esconderTooltip(); };
+  ligarToque(cv);
 }
 function desenharBarras(res){
   const cv = $("chartBarras"); if (!cv) return;
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height;
+  const dim = dimensionarCanvas(cv, 420, 0.47, 810);
+  const W = dim.w, H = dim.h;
   ctx.clearRect(0,0,W,H);
   const p = res.p;
   const itens = [{ sigla:"SP", nome:"São Paulo", preco: res.sugeridoSP, icms:18, difal:0 }];
@@ -827,6 +871,7 @@ function desenharBarras(res){
     } else { if (cv._hoverIdx !== undefined){ cv._hoverIdx = undefined; desenharBarras(res); } esconderTooltip(); }
   };
   cv.onmouseleave = () => { cv._hoverIdx = undefined; desenharBarras(res); esconderTooltip(); };
+  ligarToque(cv);
 }
 
 /* ---------- Eventos ---------- */
@@ -839,6 +884,8 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     if (btn.dataset.tab === "tab-charts") desenharGraficosInterativos();
   });
 });
+let _resizeTimer = null;
+window.addEventListener("resize", () => { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(() => { desenharGraficosInterativos(); }, 150); });
 $("themeSelector").addEventListener("change", (e) => {
   document.documentElement.setAttribute("data-theme", e.target.value);
   desenharGraficosInterativos();
