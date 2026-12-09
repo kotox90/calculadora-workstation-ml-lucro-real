@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Workstation — Precificação Mercado Livre (Lucro Real)</title>
+<style>
+:root{--radius:12px}
+html[data-theme="dark"]{--bg-body:#0f172a;--bg-surface:#1e293b;--bg-card:#1e293b;--bg-subtle:#0f172a;--bg-input:#0f172a;--border-color:#334155;--border-strong:#475569;--text-primary:#f8fafc;--text-secondary:#cbd5e1;--text-muted:#94a3b8;--accent:#2563eb;--accent-light:#38bdf8;--ml-gold:#eab308;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
+html[data-theme="light"]{--bg-body:#f8fafc;--bg-surface:#ffffff;--bg-card:#ffffff;--bg-subtle:#f1f5f9;--bg-input:#ffffff;--border-color:#cbd5e1;--border-strong:#94a3b8;--text-primary:#0f172a;--text-secondary:#334155;--text-muted:#64748b;--accent:#1d4ed8;--accent-light:#1d4ed8;--ml-gold:#eab308;--success:#059669;--warning:#d97706;--danger:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg-body);color:var(--text-primary)}
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg-surface);border-bottom:1px solid var(--border-color);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--ml-gold);color:#111827;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.5px;white-space:nowrap}
+.topbar h1{font-size:18px;margin:0;line-height:1.2}
+.topbar p{margin:2px 0 0;font-size:12px;color:var(--text-muted)}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{font-family:inherit}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;border:1px solid var(--border-strong);color:var(--text-primary)}
+.btn.small{padding:5px 9px;font-size:12px}
+select,input[type=text]{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:8px;padding:9px 10px;font-size:14px}
+select:focus,input:focus{outline:2px solid var(--accent-light)}
+.tabs-bar{position:sticky;top:0;z-index:40;display:flex;gap:6px;padding:10px 20px;background:var(--bg-body);border-bottom:1px solid var(--border-color);flex-wrap:wrap}
+.tab-btn{background:var(--bg-surface);border:1px solid var(--border-color);color:var(--text-secondary);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:20px;max-width:1400px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+section.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+section.card h2{margin:0 0 4px;font-size:17px}
+section.card h3{margin:0 0 12px;font-size:15px}
+.muted{color:var(--text-muted);font-size:13px}
+.kpi-strip{display:grid;grid-template-columns:repeat(7, 1fr);gap:10px;margin-bottom:18px}
+.kpi{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:12px;min-width:0}
+.kpi .label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.kpi .value{font-size:20px;font-weight:800;margin:6px 0 2px;word-break:break-word}
+.kpi .sub{font-size:12px;color:var(--text-secondary)}
+.kpi.highlight-main{border:2px solid var(--ml-gold);background:linear-gradient(180deg,rgba(234,179,8,.12),transparent)}
+.kpi.alert-danger{border-color:var(--danger)}
+.kpi.alert-warn{border-color:var(--warning)}
+.kpi.alert-ok{border-color:var(--success)}
+.badge-pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-top:6px}
+.badge-pill.danger{background:var(--danger);color:#fff}
+.badge-pill.warn{background:var(--warning);color:#111827}
+.badge-pill.ok{background:var(--success);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%}
+.hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--border-color);padding:7px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--bg-subtle);color:var(--text-secondary)}
+td input{width:90px;padding:5px 6px;text-align:right}
+td input[readonly]{opacity:.75}
+tr.total td{font-weight:800;background:var(--bg-subtle)}
+tr.pos td{color:var(--success)}
+tr.neg td{color:var(--danger)}
+#gridUfsForaSP{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-height:none;overflow:visible}
+.uf-item{background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:flex-start}
+.uf-item input{margin-top:3px}
+.uf-item .uf-name{font-weight:700;font-size:13px}
+.uf-item .uf-data{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.uf-item .uf-price{font-weight:800;color:var(--accent-light);font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-block;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--text-secondary)}
+.checkline{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:14px}
+.checkline input{margin-top:3px}
+.quick-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.final-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.final-card{background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;padding:12px}
+.final-card .label{font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700}
+.final-card .value{font-size:18px;font-weight:800;margin-top:5px}
+#boxExtratoTexto{width:100%;min-height:260px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre}
+canvas.chart{width:100%;max-width:900px;height:420px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;display:block}
+#chartTooltip{position:fixed;z-index:100;display:none;pointer-events:none;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px;line-height:1.5}
+#toast{position:fixed;bottom:20px;right:20px;z-index:200;background:var(--success);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.diag{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border-color);background:var(--bg-subtle)}
+.diag.danger{border-color:var(--danger);color:var(--danger)}
+.diag.warn{border-color:var(--warning);color:var(--warning)}
+.diag.ok{border-color:var(--success);color:var(--success)}
+.scroll-x{overflow-x:auto}
+@media(max-width:1100px){.kpi-strip{grid-template-columns:repeat(3,1fr)}.final-grid{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:640px){.kpi-strip{grid-template-columns:repeat(2,1fr)}.topbar h1{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="badge">ML LUCRO REAL</span>
+  <div>
+    <h1>Calculadora Workstation — Precificação Mercado Livre (Lucro Real)</h1>
+    <p>Média Ponderada Nacional (SP + 26 UFs c/ DIFAL) • Engenharia Reversa de Compra • Tabela2 Oficial</p>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnCalcular" type="button">🔄 Calcular / Atualizar</button>
+    <select id="themeSelector" aria-label="Tema">
+      <option value="dark">🌙 Tema Escuro</option>
+      <option value="light">☀️ Tema Claro</option>
+    </select>
+    <button class="btn ghost" id="btnCopiarExtrato" type="button">📋 Copiar Extrato</button>
+  </div>
+</header>
+<nav class="tabs-bar">
+  <button class="tab-btn active" type="button" data-tab="tab-calc">1. Calculadora &amp; Mini-DRE (Lucro Real)</button>
+  <button class="tab-btn" type="button" data-tab="tab-charts">2. Simulador Reverso (Fornecedor) &amp; Gráficos Interativos</button>
+  <button class="tab-btn" type="button" data-tab="tab-frete">3. Matriz Oficial de Frete ML (Tabela2)</button>
+  <button class="tab-btn" type="button" data-tab="tab-icms">4. Tabelas Conectadas: Alíquota Interna &amp; Interestadual SP (27 UFs)</button>
+</nav>
+<main>
+<!-- ============ ABA 1 ============ -->
+<div class="tab-panel active" id="tab-calc">
+  <div class="kpi-strip" id="kpiStrip">
+    <div class="kpi highlight-main"><div class="label">★ Média de Preço de Venda Geral</div><div class="value" id="kpiMediaGeral">—</div><div class="sub" id="kpiMediaGeralSub">SP + Fora SP ponderados</div></div>
+    <div class="kpi"><div class="label">Margem Líquida Média (SP + Inter c/ DIFAL)</div><div class="value" id="kpiMargemMedia">—</div><div class="sub" id="kpiMargemMediaSub">Margem consolidada ponderada</div></div>
+    <div class="kpi alert-ok" id="kpiIdealCard"><div class="label">Preço Ideal de Compra no Fornecedor</div><div class="value" id="kpiPrecoIdeal">—</div><div class="sub" id="kpiPrecoIdealSub">Teto bruto na NF do fornecedor</div><span class="badge-pill ok" id="kpiIdealBadge">Dentro da Meta</span><div class="diag ok" id="kpiIdealDiag">—</div></div>
+    <div class="kpi"><div class="label">(-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos)</div><div class="value" id="kpiCmv">—</div><div class="sub" id="kpiCmvSub">—</div></div>
+    <div class="kpi"><div class="label">Custo de Envios / Frete ML</div><div class="value" id="kpiFrete">—</div><div class="sub" id="kpiFreteSub">Sobre a Média de Preço de Venda Geral</div></div>
+    <div class="kpi"><div class="label">Preço de Venda Sugerido (SP)</div><div class="value" id="kpiSugeridoSP">—</div><div class="sub">ICMS 18,00% • DIFAL 0,00%</div></div>
+    <div class="kpi"><div class="label">Preço Sugerido Fora SP (c/ DIFAL)</div><div class="value" id="kpiSugeridoFora">—</div><div class="sub" id="kpiSugeridoForaSub">Média das UFs marcadas</div></div>
+  </div>
+
+  <section class="card">
+    <h2>Seção 1: Aquisição &amp; (-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos)</h2>
+    <div class="grid3">
+      <div class="field"><label for="inSku">Nome / Código do SKU</label><input type="text" id="inSku" value="SKU-001 Produto Revenda ML"></div>
+      <div class="field"><label for="inMercadoria">Valor Mercadoria Fornecedor (R$)</label><input type="text" id="inMercadoria" value="110,00"></div>
+      <div class="field"><label for="inAcessorios">Custos Acessórios Entrada (R$)</label><input type="text" id="inAcessorios" value="0,00"></div>
+    </div>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Tributo de Entrada</th><th>Alíquota (%)</th><th>Redução de Base (%)</th><th>Valor (R$)</th></tr></thead>
+      <tbody>
+        <tr><td>IPI - Fornecedor (+ Custo)</td><td><input type="text" id="inIpiAliq" value="0,00"></td><td><input type="text" id="inIpiRed" value="0,00"></td><td><input type="text" id="outIpiValor" readonly value="0,00"></td></tr>
+        <tr><td>PIS - Entrada (Crédito -)</td><td><input type="text" id="inPisEntAliq" value="" placeholder="1,65"></td><td><input type="text" id="inPisEntRed" value="" placeholder="0,00"></td><td><input type="text" id="outPisEntValor" readonly value="0,00"></td></tr>
+        <tr><td>COFINS - Entrada (Crédito -)</td><td><input type="text" id="inCofinsEntAliq" value="" placeholder="7,60"></td><td><input type="text" id="inCofinsEntRed" value="" placeholder="0,00"></td><td><input type="text" id="outCofinsEntValor" readonly value="0,00"></td></tr>
+        <tr><td>ICMS - Entrada (Crédito -)</td><td><input type="text" id="inIcmsEntAliq" value="18,00"></td><td><input type="text" id="inIcmsEntRed" value="" placeholder="0,00"></td><td><input type="text" id="outIcmsEntValor" readonly value="0,00"></td></tr>
+        <tr class="total"><td>(-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos)</td><td colspan="2" id="cmvCreditosSub">Créditos abatidos: —</td><td><strong id="outCmv">—</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="hint">Valor do tributo = Valor Mercadoria × (1 − Redução de Base / 100) × (Alíquota / 100). PIS entrada vazio assume 1,65%; COFINS entrada vazio assume 7,60%.</p>
+  </section>
+
+  <section class="card">
+    <h2>Seção 2: Parâmetros Mercado Livre, Frete &amp; Impostos de Saída</h2>
+    <div class="grid3">
+      <div class="field"><label for="inComissao">Comissão Mercado Livre (%)</label><input type="text" id="inComissao" value="" placeholder="Em branco (0,00%)"><div class="hint" id="comissaoBadge">Comissão: Em branco (0,00%)</div>
+        <div class="quick-btns" id="comissaoBtns">
+          <button class="btn small ghost" type="button" data-comissao="11">11,00% (Clássico)</button>
+          <button class="btn small ghost" type="button" data-comissao="12">12,00%</button>
+          <button class="btn small ghost" type="button" data-comissao="14">14,00%</button>
+          <button class="btn small ghost" type="button" data-comissao="16">16,00% (Premium)</button>
+          <button class="btn small ghost" type="button" data-comissao="16.5">16,50% (Média)</button>
+          <button class="btn small ghost" type="button" data-comissao="17.5">17,50%</button>
+          <button class="btn small ghost" type="button" data-comissao="19">19,00%</button>
+        </div>
+      </div>
+      <div class="field"><label for="inMargemAlvo">Margem Líquida Alvo (%)</label><input type="text" id="inMargemAlvo" value="10,00"><div class="hint" id="grossUpHint">Gross-up LAIR: —</div></div>
+      <div class="field"><label for="inTaxaFixa">Taxa Fixa ML (&lt; R$ 79,00) (R$)</label><input type="text" id="inTaxaFixa" value="" placeholder="6,50"></div>
+      <div class="field"><label for="inDespesaFixa">Despesa Fixa Operacional (%)</label><input type="text" id="inDespesaFixa" value="5,00"></div>
+      <div class="field"><label for="inPisVenda">PIS sobre a Venda (%)</label><input type="text" id="inPisVenda" value="" placeholder="1,65"></div>
+      <div class="field"><label for="inCofinsVenda">COFINS sobre a Venda (%)</label><input type="text" id="inCofinsVenda" value="" placeholder="7,60"></div>
+      <div class="field"><label for="inIrpjCsll">IRPJ + CSLL Lucro Real (%)</label><input type="text" id="inIrpjCsll" value="34,00"></div>
+    </div>
+    <label class="checkline"><input type="checkbox" id="ckExcluirIcms" checked> Excluir ICMS da Base de Cálculo de PIS/COFINS (Padrão Lucro Real)</label>
+    <label class="checkline"><input type="checkbox" id="ckImportada"> Mercadoria Importada (Res. SF 13/2012 — Alíquota Interestadual 4,00%)</label>
+    <h3>Dimensões &amp; Peso para Cálculo Automático do Frete</h3>
+    <div class="grid3">
+      <div class="field"><label for="inPeso">Peso Físico (kg)</label><input type="text" id="inPeso" value="3,00"></div>
+      <div class="field"><label for="inAltura">Altura (cm)</label><input type="text" id="inAltura" value="1,00"></div>
+      <div class="field"><label for="inLargura">Largura (cm)</label><input type="text" id="inLargura" value="1,00"></div>
+      <div class="field"><label for="inProfundidade">Profundidade (cm)</label><input type="text" id="inProfundidade" value="1,00"></div>
+      <div class="field"><label for="selReputacao">Reputação / Modalidade ML</label><select id="selReputacao"><option value="1">Verde / MercadoLíder (Padrão) — 1.00x</option><option value="0.9">Full / Coleta (-10%) — 0.90x</option><option value="1.5">Sem Reputação / Amarela — 1.50x</option><option value="2">Reputação Vermelha — 2.00x</option></select></div>
+      <div class="field"><label>Peso Cubado / Considerado</label><div class="hint" id="pesoHint" style="font-size:14px;color:var(--text-primary)">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ponderação Dentro/Fora de SP &amp; Lista Interativa dos 26 Estados (Exceto SP)</h2>
+    <div class="grid2">
+      <div class="field"><label for="inPondSP">Ponderação Dentro de SP (%)</label><input type="text" id="inPondSP" value="25,00"></div>
+      <div class="field"><label for="inPondFora">Ponderação Fora de SP — Interestadual (%)</label><input type="text" id="inPondFora" value="75,00"></div>
+    </div>
+    <p class="hint">Ao alterar um dos campos, o outro é ajustado automaticamente para que a soma seja sempre 100,00%.</p>
+    <div class="filters">
+      <button class="btn small" type="button" id="btnMarcarTodos">Marcar Todos (26 UFs)</button>
+      <button class="btn small ghost" type="button" id="btnDesmarcarTodos">Desmarcar Todos</button>
+      <button class="btn small ghost" type="button" id="btnSulSudeste">Apenas Sul/Sudeste (12%)</button>
+      <button class="btn small ghost" type="button" id="btnNNeCoEs">Apenas N/NE/CO/ES (7%)</button>
+    </div>
+    <div id="gridUfsForaSP"></div>
+  </section>
+
+  <section class="card">
+    <h2>Seção 3: Mini-DRE Comparativa (Lucro Real)</h2>
+    <p class="muted">Avaliada sobre a Média de Preço de Venda Geral. Colunas: 1. Venda Interna SP • 2. Fora SP — Média UFs c/ DIFAL • 3. Fora SP — Sem DIFAL (B2B) • 4. Consolidado Ponderado (Média Geral).</p>
+    <div class="scroll-x"><table id="tabelaDre">
+      <thead><tr><th>Linha</th><th>1. Venda Interna SP</th><th>2. Fora SP — Média UFs c/ DIFAL</th><th>3. Fora SP — Sem DIFAL (B2B)</th><th>4. Consolidado Ponderado (Média Geral)</th></tr></thead>
+      <tbody id="dreBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Seção 4: Tela Final de Conta &amp; Extrato Completo dos Valores</h2>
+    <div class="final-grid" id="finalGrid"></div>
+    <label for="boxExtratoTexto" style="font-weight:700;font-size:14px">Extrato completo (pronto para cópia)</label>
+    <textarea id="boxExtratoTexto" readonly></textarea>
+  </section>
+</div>
+
+<!-- ============ ABA 2 ============ -->
+<div class="tab-panel" id="tab-charts">
+  <section class="card">
+    <h2>Seção A: Simulador Reverso de Compra no Fornecedor (Para Competir com Preço de Anúncio ML)</h2>
+    <p class="muted">Descubra quanto pagar na mercadoria com o fornecedor (valor bruto na NF) para vender pelo preço de um anúncio concorrente e ainda atingir a Margem Líquida Alvo (%) da Aba 1.</p>
+    <div class="field" style="max-width:320px"><label for="inSimPrecoAnuncioML">Preço Anúncio ML Concorrente / Alvo (R$)</label><input type="text" id="inSimPrecoAnuncioML" value="129,90"></div>
+    <div class="final-grid" id="simACards"></div>
+    <div class="scroll-x"><table><thead><tr><th>Cenário</th><th>CMV Alvo (R$)</th><th>Valor Ideal Fornecedor (NF) (R$)</th><th>Diferença vs. Fornecedor Atual (R$)</th><th>Diferença (%)</th></tr></thead><tbody id="simABody"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Seção B: Simulador de Margem Líquida por Preço de Anúncio no Mercado Livre</h2>
+    <p class="muted">Digite qualquer preço de anúncio e veja instantaneamente a Margem Líquida Real (%) e o Lucro Líquido Unitário (R$) nos 4 cenários, com 100% dos critérios da Aba 1.</p>
+    <div class="field" style="max-width:320px"><label for="inSimMargemPrecoAnuncio">Preço de Anúncio do Produto no Mercado Livre (R$)</label><input type="text" id="inSimMargemPrecoAnuncio" value="139,90"></div>
+    <div class="scroll-x"><table><thead><tr><th>Cenário</th><th>Preço (R$)</th><th>Margem Líquida Real (%)</th><th>Lucro Líquido Unitário (R$)</th><th>LAIR (R$)</th></tr></thead><tbody id="simBBody"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Seção C: Gráficos Interativos</h2>
+    <h3>Gráfico 1: Decomposição do Preço de Venda (SP) — Pizza Interativa</h3>
+    <canvas class="chart" id="chartPizza" width="900" height="420"></canvas>
+    <h3 style="margin-top:20px">Gráfico 2: Análise Comparativa por Estado (UFs Selecionadas)</h3>
+    <canvas class="chart" id="chartBarras" width="900" height="420"></canvas>
+    <p class="hint">Passe o mouse sobre as fatias e as barras para ver os detalhes.</p>
+  </section>
+</div>
+
+<!-- ============ ABA 3 ============ -->
+<div class="tab-panel" id="tab-frete">
+  <section class="card">
+    <h2>Matriz Oficial de Frete ML (Tabela2)</h2>
+    <p class="muted">Valores base por faixa de peso considerado e faixa de preço de venda. O valor aplicado é o da tabela multiplicado pelo fator de reputação e arredondado para cima (ceil2). Para preço abaixo de R$ 79,00 aplica-se a Taxa Fixa ML.</p>
+    <div class="scroll-x"><table id="tabelaFrete"><thead><tr><th>Faixa de Peso Considerado</th><th>R$ 0 a 18,99</th><th>R$ 19 a 48,99</th><th>R$ 49 a 78,99</th><th>R$ 79 a 99,99</th><th>R$ 100 a 119,99</th><th>R$ 120 a 149,99</th><th>R$ 150 a 199,99</th><th>&gt;= R$ 200,00</th></tr></thead><tbody id="freteBody"></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ ABA 4 ============ -->
+<div class="tab-panel" id="tab-icms">
+  <section class="card">
+    <h2>Tabelas Conectadas: Alíquota Interna &amp; Interestadual SP (27 UFs)</h2>
+    <p class="muted">Origem SP. DIFAL B2C = Alíquota Interna da UF − Alíquota Interestadual SP. Com Mercadoria Importada marcada, a interestadual passa a 4,00% em todas as UFs externas.</p>
+    <div class="scroll-x"><table><thead><tr><th>UF</th><th>Estado</th><th>Alíquota Interna (%)</th><th>Interestadual SP (%)</th><th>DIFAL B2C (%)</th></tr></thead><tbody id="icmsBody"></tbody></table></div>
+  </section>
+</div>
+</main>
+<div id="chartTooltip"></div>
+<div id="toast">✅ Cálculo atualizado!</div>
+<script>
+"use strict";
+/* Calculadora Workstation — Precificação Mercado Livre (Lucro Real)
+   SPA estática pura, 100% em memória (estadoGlobal). */
+const estadoGlobal = { ufSelecionadas: {}, ultimoCalculo: null };
+
+/* ---------- Utilidades ---------- */
+function ceil2(num){ return Math.ceil((num - 1e-9) * 100) / 100; }
+function parseBr(v, padrao){
+  if (v === null || v === undefined) return padrao;
+  const s = String(v).trim().replace(/\./g, "").replace(",", ".");
+  if (s === "" || s === "-" ) return padrao;
+  const n = parseFloat(s);
+  return isNaN(n) ? padrao : n;
+}
+function parseBrVazio(v){ // retorna null quando vazio
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim();
+  if (s === "") return null;
+  return parseBr(v, 0);
+}
+function fmtBRL(n){ if(!isFinite(n)) return "—"; return n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtPct(n){ if(!isFinite(n)) return "—"; return n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "%"; }
+function $(id){ return document.getElementById(id); }
+function val(id, padrao){ const el = $(id); return el ? parseBr(el.value, padrao) : padrao; }
+function valVazio(id, padrao){ const el = $(id); if(!el) return padrao; const p = parseBrVazio(el.value); return p === null ? padrao : p; }
+
+/* ---------- Bases de dados ---------- */
+const UFS = [
+  {sigla:"AC",nome:"Acre",interna:19.0,inter:7.0},{sigla:"AL",nome:"Alagoas",interna:19.0,inter:7.0},
+  {sigla:"AM",nome:"Amazonas",interna:20.0,inter:7.0},{sigla:"AP",nome:"Amapá",interna:18.0,inter:7.0},
+  {sigla:"BA",nome:"Bahia",interna:20.5,inter:7.0},{sigla:"CE",nome:"Ceará",interna:20.0,inter:7.0},
+  {sigla:"DF",nome:"Distrito Federal",interna:20.0,inter:7.0},{sigla:"ES",nome:"Espírito Santo",interna:17.0,inter:7.0},
+  {sigla:"GO",nome:"Goiás",interna:19.0,inter:7.0},{sigla:"MA",nome:"Maranhão",interna:22.0,inter:7.0},
+  {sigla:"MG",nome:"Minas Gerais",interna:18.0,inter:12.0},{sigla:"MS",nome:"Mato Grosso do Sul",interna:17.0,inter:7.0},
+  {sigla:"MT",nome:"Mato Grosso",interna:17.0,inter:7.0},{sigla:"PA",nome:"Pará",interna:19.0,inter:7.0},
+  {sigla:"PB",nome:"Paraíba",interna:20.0,inter:7.0},{sigla:"PE",nome:"Pernambuco",interna:20.5,inter:7.0},
+  {sigla:"PI",nome:"Piauí",interna:21.0,inter:7.0},{sigla:"PR",nome:"Paraná",interna:19.5,inter:12.0},
+  {sigla:"RJ",nome:"Rio de Janeiro",interna:22.0,inter:12.0},{sigla:"RN",nome:"Rio Grande do Norte",interna:18.0,inter:7.0},
+  {sigla:"RO",nome:"Rondônia",interna:19.5,inter:7.0},{sigla:"RR",nome:"Roraima",interna:20.0,inter:7.0},
+  {sigla:"RS",nome:"Rio Grande do Sul",interna:17.0,inter:12.0},{sigla:"SC",nome:"Santa Catarina",interna:17.0,inter:12.0},
+  {sigla:"SE",nome:"Sergipe",interna:19.0,inter:7.0},{sigla:"TO",nome:"Tocantins",interna:20.0,inter:7.0}
+];
+UFS.forEach(u => estadoGlobal.ufSelecionadas[u.sigla] = true);
+
+const TABELA2_FRETE_ML = [
+  {rotulo:"Até 0,3 kg",max:0.3,v:[5.65,6.55,7.75,12.35,14.35,16.45,18.45,20.95]},
+  {rotulo:"0,31 a 0,5 kg",max:0.5,v:[5.95,6.65,7.85,13.25,15.45,17.65,19.85,22.55]},
+  {rotulo:"0,51 a 1,0 kg",max:1.0,v:[6.05,6.75,7.95,13.85,16.15,18.45,20.75,23.65]},
+  {rotulo:"1,01 a 1,5 kg",max:1.5,v:[6.15,6.85,8.05,14.15,16.45,18.85,21.15,24.15]},
+  {rotulo:"1,51 a 2,0 kg",max:2.0,v:[6.25,6.95,8.15,14.45,16.85,19.25,21.65,24.65]},
+  {rotulo:"2,01 a 3,0 kg",max:3.0,v:[6.35,7.95,8.55,14.95,17.35,19.85,22.25,25.45]},
+  {rotulo:"3,01 a 4,0 kg",max:4.0,v:[6.45,8.15,8.95,15.65,18.15,20.75,23.35,26.65]},
+  {rotulo:"4,01 a 5,0 kg",max:5.0,v:[6.55,8.35,9.75,16.35,18.95,21.65,24.35,27.75]},
+  {rotulo:"5,01 a 6,0 kg",max:6.0,v:[6.65,8.55,10.25,17.55,20.35,23.25,26.15,29.85]},
+  {rotulo:"6,01 a 7,0 kg",max:7.0,v:[6.75,8.75,10.75,18.75,21.75,24.85,27.95,31.85]},
+  {rotulo:"7,01 a 8,0 kg",max:8.0,v:[6.85,8.95,11.25,19.95,23.15,26.45,29.75,33.95]},
+  {rotulo:"8,01 a 9,0 kg",max:9.0,v:[6.95,9.15,11.75,21.15,24.55,28.05,31.55,35.95]},
+  {rotulo:"9,01 a 10,0 kg",max:10.0,v:[7.05,9.55,12.25,23.45,27.25,31.15,34.95,39.85]},
+  {rotulo:"10,01 a 11,0 kg",max:11.0,v:[7.15,9.75,12.60,24.65,28.60,32.70,36.75,41.90]},
+  {rotulo:"11,01 a 12,0 kg",max:12.0,v:[7.25,9.95,12.95,25.85,29.95,34.25,38.55,43.95]},
+  {rotulo:"12,01 a 13,0 kg",max:13.0,v:[7.35,10.10,13.20,26.85,31.15,35.60,40.10,45.70]},
+  {rotulo:"13,01 a 14,0 kg",max:14.0,v:[7.40,10.25,13.45,27.90,32.35,36.95,41.60,47.45]},
+  {rotulo:"14,01 a 15,0 kg",max:15.0,v:[7.45,10.35,13.65,28.95,33.55,38.35,43.15,49.25]},
+  {rotulo:"15,01 a 17,0 kg",max:17.0,v:[7.65,10.65,14.25,31.45,36.45,41.65,46.85,53.45]},
+  {rotulo:"17,01 a 20,0 kg",max:20.0,v:[7.85,10.95,14.85,33.95,39.35,44.95,50.55,57.65]},
+  {rotulo:"20,01 a 23,0 kg",max:23.0,v:[8.05,11.25,15.40,36.70,42.55,48.60,54.65,62.30]},
+  {rotulo:"23,01 a 25,0 kg",max:25.0,v:[8.25,11.55,15.95,39.45,45.75,52.25,58.75,66.95]},
+  {rotulo:"25,01 a 28,0 kg",max:28.0,v:[8.45,11.85,16.55,42.45,49.20,56.20,63.20,72.05]},
+  {rotulo:"28,01 a 30,0 kg",max:30.0,v:[8.65,12.15,17.15,45.45,52.65,60.15,67.65,77.15]},
+  {rotulo:"30,01 a 40,0 kg",max:40.0,v:[9.45,13.25,18.85,52.95,61.35,70.15,78.85,89.95]},
+  {rotulo:"40,01 a 50,0 kg",max:50.0,v:[10.25,14.35,20.55,60.45,70.05,80.15,90.05,102.75]},
+  {rotulo:"50,01 a 60,0 kg",max:60.0,v:[11.05,15.45,22.25,68.95,79.95,91.35,102.75,117.15]},
+  {rotulo:"60,01 a 70,0 kg",max:70.0,v:[11.85,16.55,23.95,77.45,89.85,102.65,115.45,131.65]},
+  {rotulo:"70,01 a 80,0 kg",max:80.0,v:[12.65,17.65,25.65,85.95,99.75,113.95,128.15,146.15]},
+  {rotulo:"Acima de 80 kg",max:Infinity,v:[14.25,19.85,29.05,102.95,119.55,136.55,153.55,175.15]}
+];
+function colunaPreco(preco){
+  if (preco < 19) return 0;
+  if (preco < 49) return 1;
+  if (preco < 79) return 2;
+  if (preco < 100) return 3;
+  if (preco < 120) return 4;
+  if (preco < 150) return 5;
+  if (preco < 200) return 6;
+  return 7;
+}
+function consultarFreteTabela2(preco, pesoConsiderado, fatorReputacao){
+  const linha = TABELA2_FRETE_ML.find(r => pesoConsiderado <= r.max) || TABELA2_FRETE_ML[TABELA2_FRETE_ML.length-1];
+  return ceil2(linha.v[colunaPreco(preco)] * fatorReputacao);
+}
+
+/* ---------- Leitura dos parâmetros ---------- */
+function lerParametros(){
+  const mercadoria = val("inMercadoria", 110);
+  const acessorios = val("inAcessorios", 0);
+  const ipiAliq = val("inIpiAliq", 0), ipiRed = val("inIpiRed", 0);
+  const pisEntAliq = valVazio("inPisEntAliq", 1.65), pisEntRed = valVazio("inPisEntRed", 0);
+  const cofinsEntAliq = valVazio("inCofinsEntAliq", 7.60), cofinsEntRed = valVazio("inCofinsEntRed", 0);
+  const icmsEntAliq = val("inIcmsEntAliq", 18), icmsEntRed = valVazio("inIcmsEntRed", 0);
+  const f = (aliq, red) => (1 - red/100) * (aliq/100);
+  const fIpi = f(ipiAliq, ipiRed), fPisE = f(pisEntAliq, pisEntRed), fCofE = f(cofinsEntAliq, cofinsEntRed), fIcmsE = f(icmsEntAliq, icmsEntRed);
+  const ipiValor = mercadoria * fIpi;
+  const credPis = mercadoria * fPisE, credCofins = mercadoria * fCofE, credIcms = mercadoria * fIcmsE;
+  const creditos = credPis + credCofins + credIcms;
+  const cmvLiquido = ceil2((mercadoria + acessorios + ipiValor) - creditos);
+  const fatorEntrada = 1 + fIpi - fPisE - fCofE - fIcmsE;
+
+  const comissao = valVazio("inComissao", 0);
+  const margemAlvo = val("inMargemAlvo", 10);
+  const taxaFixa = valVazio("inTaxaFixa", 6.50);
+  const despesaFixa = val("inDespesaFixa", 5);
+  const pisVenda = valVazio("inPisVenda", 1.65);
+  const cofinsVenda = valVazio("inCofinsVenda", 7.60);
+  const irpjCsll = val("inIrpjCsll", 34);
+  const margemLair = irpjCsll >= 100 ? margemAlvo : ceil2(margemAlvo / (1 - irpjCsll/100));
+  const excluirIcms = $("ckExcluirIcms").checked;
+  const importada = $("ckImportada").checked;
+
+  const pesoFisico = val("inPeso", 3);
+  const altura = val("inAltura", 1), largura = val("inLargura", 1), profundidade = val("inProfundidade", 1);
+  const pesoCubado = (altura * largura * profundidade) / 6000;
+  const pesoConsiderado = Math.max(pesoFisico, pesoCubado);
+  const fatorRep = parseFloat($("selReputacao").value || "1");
+
+  let wSP = val("inPondSP", 25) / 100, wFora = val("inPondFora", 75) / 100;
+  const soma = wSP + wFora; if (soma > 0){ wSP /= soma; wFora /= soma; }
+
+  const selUfs = UFS.filter(u => estadoGlobal.ufSelecionadas[u.sigla]);
+  const interDe = u => importada ? 4.0 : u.inter;
+  const difalDe = u => u.interna - interDe(u);
+  const mediasFora = selUfs.length ? {
+    inter: selUfs.reduce((s,u)=>s+interDe(u),0)/selUfs.length,
+    difal: selUfs.reduce((s,u)=>s+difalDe(u),0)/selUfs.length,
+    interna: selUfs.reduce((s,u)=>s+u.interna,0)/selUfs.length,
+    n: selUfs.length
+  } : { inter: 0, difal: 0, interna: 0, n: 0 };
+
+  return { sku: $("inSku").value, mercadoria, acessorios, ipiAliq, ipiRed, ipiValor,
+    pisEntAliq, pisEntRed, cofinsEntAliq, cofinsEntRed, icmsEntAliq, icmsEntRed,
+    credPis, credCofins, credIcms, creditos, cmvLiquido, fatorEntrada,
+    comissao, margemAlvo, taxaFixa, despesaFixa, pisVenda, cofinsVenda, irpjCsll, margemLair,
+    excluirIcms, importada, pesoFisico, pesoCubado, pesoConsiderado, fatorRep,
+    wSP, wFora, selUfs, mediasFora, interDe, difalDe };
+}
+function freteParaPreco(p, preco){
+  if (preco < 79) return ceil2(p.taxaFixa);
+  return consultarFreteTabela2(preco, p.pesoConsiderado, p.fatorRep);
+}
+function pisCofinsEfetivo(p, icmsProprio){
+  const base = p.pisVenda + p.cofinsVenda;
+  return p.excluirIcms ? base * (1 - icmsProprio/100) : base;
+}
+function deducoesPerc(p, icmsProprio, difal){
+  return icmsProprio + difal + pisCofinsEfetivo(p, icmsProprio) + p.comissao + p.despesaFixa + p.margemLair;
+}
+function precoSugerido(p, icmsProprio, difal){
+  const ded = deducoesPerc(p, icmsProprio, difal);
+  const denom = 1 - ded/100;
+  if (denom <= 0) return NaN;
+  let preco = (p.cmvLiquido + p.taxaFixa) / denom; // chute inicial
+  for (let i=0;i<12;i++){
+    const frete = freteParaPreco(p, preco);
+    const novo = ceil2((p.cmvLiquido + frete) / denom);
+    if (Math.abs(novo - preco) < 0.005){ preco = novo; break; }
+    preco = novo;
+  }
+  return preco;
+}
+function dreCenario(p, preco, icmsProprio, difal){
+  const icms = preco * icmsProprio/100;
+  const difalV = preco * difal/100;
+  const pisCof = preco * pisCofinsEfetivo(p, icmsProprio)/100;
+  const receitaLiquida = preco - icms - difalV - pisCof;
+  const comissaoV = preco * p.comissao/100;
+  const frete = freteParaPreco(p, preco);
+  const despesaV = preco * p.despesaFixa/100;
+  const lair = receitaLiquida - p.cmvLiquido - comissaoV - frete - despesaV;
+  const ir = lair * p.irpjCsll/100;
+  const lucro = lair - ir;
+  const margem = preco > 0 ? (lucro/preco)*100 : 0;
+  return { preco, icmsProprio, difal, icms, difalV, pisCof, receitaLiquida, comissaoV, frete, despesaV, lair, ir, lucro, margem };
+}
+function cenarios(p){
+  const sp = { nome:"1. Venda Interna SP", icms:18, difal:0 };
+  const fora = { nome:"2. Fora SP — Média UFs c/ DIFAL", icms:p.mediasFora.inter, difal:p.mediasFora.difal };
+  const foraB2B = { nome:"3. Fora SP — Sem DIFAL (B2B)", icms:p.mediasFora.inter, difal:0 };
+  return [sp, fora, foraB2B];
+}
+function dreConsolidado(p, preco){
+  const c1 = dreCenario(p, preco, 18, 0);
+  const c2 = dreCenario(p, preco, p.mediasFora.inter, p.mediasFora.difal);
+  const w = (a,b) => a*p.wSP + b*p.wFora;
+  return { preco, icmsProprio:w(18,p.mediasFora.inter), difal:w(0,p.mediasFora.difal),
+    icms:w(c1.icms,c2.icms), difalV:w(c1.difalV,c2.difalV), pisCof:w(c1.pisCof,c2.pisCof),
+    receitaLiquida:w(c1.receitaLiquida,c2.receitaLiquida), comissaoV:w(c1.comissaoV,c2.comissaoV),
+    frete:c1.frete, despesaV:w(c1.despesaV,c2.despesaV), lair:w(c1.lair,c2.lair),
+    ir:w(c1.ir,c2.ir), lucro:w(c1.lucro,c2.lucro), margem: preco>0 ? (w(c1.lucro,c2.lucro)/preco)*100 : 0 };
+}
+function idealFornecedor(p, preco, dre){
+  // CMV alvo a partir das deduções do cenário (inclui margem LAIR)
+  const ded = dre.icmsProprio + dre.difal + pisCofinsEfetivo(p, dre.icmsProprio) + p.comissao + p.despesaFixa + p.margemLair;
+  const cmvAlvo = Math.max(0, preco * (1 - ded/100) - dre.frete);
+  const ideal = p.fatorEntrada > 0 ? Math.max(0, (cmvAlvo - p.acessorios) / p.fatorEntrada) : 0;
+  return { cmvAlvo, ideal: ceil2(ideal) };
+}
+
+/* ---------- Cálculo principal ---------- */
+function calcularTudo(mostrarToast){
+  const p = lerParametros();
+  const sugeridoSP = precoSugerido(p, 18, 0);
+  const sugeridosFora = p.selUfs.map(u => ({ uf:u, preco: precoSugerido(p, p.interDe(u), p.difalDe(u)) }));
+  const sugeridoFora = sugeridosFora.length ? sugeridosFora.reduce((s,x)=>s+(isFinite(x.preco)?x.preco:0),0)/sugeridosFora.length : NaN;
+  const mediaGeral = ceil2(sugeridoSP * p.wSP + sugeridoFora * p.wFora);
+  const freteMedia = freteParaPreco(p, mediaGeral);
+  const c1 = dreCenario(p, mediaGeral, 18, 0);
+  const c2 = dreCenario(p, mediaGeral, p.mediasFora.inter, p.mediasFora.difal);
+  const c3 = dreCenario(p, mediaGeral, p.mediasFora.inter, 0);
+  const c4 = dreConsolidado(p, mediaGeral);
+  const ideal = idealFornecedor(p, mediaGeral, c4);
+  const res = { p, sugeridoSP, sugeridoFora, sugeridosFora, mediaGeral, freteMedia, c1, c2, c3, c4, ideal };
+  estadoGlobal.ultimoCalculo = res;
+
+  // Saídas de tributos de entrada
+  $("outIpiValor").value = fmtBRL(p.ipiValor);
+  $("outPisEntValor").value = fmtBRL(p.credPis);
+  $("outCofinsEntValor").value = fmtBRL(p.credCofins);
+  $("outIcmsEntValor").value = fmtBRL(p.credIcms);
+  $("outCmv").textContent = "R$ " + fmtBRL(p.cmvLiquido);
+  $("cmvCreditosSub").textContent = "Créditos abatidos: R$ " + fmtBRL(p.creditos);
+  $("grossUpHint").textContent = "Gross-up LAIR: " + fmtPct(p.margemLair) + " (Margem Alvo " + fmtPct(p.margemAlvo) + " ÷ (1 − IRPJ+CSLL " + fmtPct(p.irpjCsll) + "))";
+  $("comissaoBadge").textContent = "Comissão: " + (String($("inComissao").value).trim()==="" ? "Em branco (0,00%)" : fmtPct(p.comissao));
+  $("pesoHint").textContent = "Peso cubado: " + fmtBRL(p.pesoCubado) + " kg • Peso considerado: " + fmtBRL(p.pesoConsiderado) + " kg";
+
+  // KPIs
+  $("kpiMediaGeral").textContent = "R$ " + fmtBRL(mediaGeral);
+  $("kpiMediaGeralSub").textContent = "SP R$ " + fmtBRL(sugeridoSP) + " × " + fmtPct(p.wSP*100) + " + Fora SP R$ " + fmtBRL(sugeridoFora) + " × " + fmtPct(p.wFora*100);
+  $("kpiMargemMedia").textContent = fmtPct(c4.margem);
+  $("kpiMargemMediaSub").textContent = "Lucro líquido consolidado: R$ " + fmtBRL(c4.lucro);
+  $("kpiPrecoIdeal").textContent = "R$ " + fmtBRL(ideal.ideal);
+  const cardIdeal = $("kpiIdealCard"), badgeIdeal = $("kpiIdealBadge"), diagIdeal = $("kpiIdealDiag");
+  cardIdeal.classList.remove("alert-danger","alert-warn","alert-ok");
+  badgeIdeal.classList.remove("danger","warn","ok");
+  diagIdeal.classList.remove("danger","warn","ok");
+  const diffIdeal = ideal.ideal - p.mercadoria;
+  if (c4.margem < 0){
+    cardIdeal.classList.add("alert-danger"); badgeIdeal.classList.add("danger"); badgeIdeal.textContent = "Margem Negativa"; diagIdeal.classList.add("danger");
+    diagIdeal.textContent = "⚠️ Margem negativa: renegocie o fornecedor. Redução necessária de R$ " + fmtBRL(Math.abs(diffIdeal)) + " (" + fmtPct(p.mercadoria>0 ? Math.abs(diffIdeal)/p.mercadoria*100 : 0) + ") frente ao preço atual de R$ " + fmtBRL(p.mercadoria) + ".";
+  } else if (c4.margem < p.margemAlvo - 0.05){
+    cardIdeal.classList.add("alert-warn"); badgeIdeal.classList.add("warn"); badgeIdeal.textContent = "Abaixo da Meta"; diagIdeal.classList.add("warn");
+    diagIdeal.textContent = "Desconto necessário de R$ " + fmtBRL(Math.abs(diffIdeal)) + " (" + fmtPct(p.mercadoria>0 ? Math.abs(diffIdeal)/p.mercadoria*100 : 0) + ") frente ao preço atual de R$ " + fmtBRL(p.mercadoria) + " para atingir a meta de " + fmtPct(p.margemAlvo) + ".";
+  } else {
+    cardIdeal.classList.add("alert-ok"); badgeIdeal.classList.add("ok"); badgeIdeal.textContent = "Dentro da Meta"; diagIdeal.classList.add("ok");
+    diagIdeal.textContent = "Folga de compra de R$ " + fmtBRL(diffIdeal) + " frente ao preço atual de R$ " + fmtBRL(p.mercadoria) + ".";
+  }
+  $("kpiPrecoIdealSub").textContent = "CMV alvo: R$ " + fmtBRL(ideal.cmvAlvo) + " • Atual: R$ " + fmtBRL(p.mercadoria);
+  $("kpiCmv").textContent = "R$ " + fmtBRL(p.cmvLiquido);
+  $("kpiCmvSub").textContent = "Créditos abatidos: R$ " + fmtBRL(p.creditos);
+  $("kpiFrete").textContent = "R$ " + fmtBRL(freteMedia);
+  $("kpiFreteSub").textContent = mediaGeral < 79 ? "Taxa Fixa (< R$ 79,00)" : "Tabela2 • Peso considerado " + fmtBRL(p.pesoConsiderado) + " kg • Fator " + String(p.fatorRep).replace(".", ",") + "x";
+  $("kpiSugeridoSP").textContent = "R$ " + fmtBRL(sugeridoSP);
+  $("kpiSugeridoFora").textContent = "R$ " + fmtBRL(sugeridoFora);
+  $("kpiSugeridoForaSub").textContent = "Média de " + p.selUfs.length + " UFs marcadas";
+
+  renderUfGrid(res);
+  renderDre(res);
+  renderFinal(res);
+  renderSimA(res);
+  renderSimB(res);
+  renderTabelas(res);
+  desenharGraficosInterativos();
+  if (mostrarToast){
+    const t = $("toast"); t.style.display = "block";
+    setTimeout(()=>{ t.style.display = "none"; }, 2200);
+  }
+  return res;
+}
+function renderUfGrid(res){
+  const p = res.p;
+  const grid = $("gridUfsForaSP");
+  grid.innerHTML = "";
+  UFS.forEach(u => {
+    const sug = res.sugeridosFora.find(x => x.uf.sigla === u.sigla);
+    const div = document.createElement("label");
+    div.className = "uf-item";
+    const ck = document.createElement("input");
+    ck.type = "checkbox"; ck.checked = !!estadoGlobal.ufSelecionadas[u.sigla];
+    ck.addEventListener("change", () => { estadoGlobal.ufSelecionadas[u.sigla] = ck.checked; calcularTudo(false); });
+    const body = document.createElement("div");
+    body.innerHTML = "<div class='uf-name'>" + u.sigla + " — " + u.nome + "</div>" +
+      "<div class='uf-data'>Interestadual SP: " + fmtPct(p.interDe(u)) + "<br>DIFAL B2C: " + fmtPct(p.difalDe(u)) + "</div>" +
+      "<div class='uf-price'>Preço sugerido: R$ " + fmtBRL(sug ? sug.preco : NaN) + "</div>";
+    div.appendChild(ck); div.appendChild(body);
+    grid.appendChild(div);
+  });
+}
+function dreLinhas(res){
+  const rows = [
+    ["Receita Bruta de Venda (Média de Preço de Venda Geral)", c => c.preco, "brl"],
+    ["(-) ICMS Próprio Saída", c => -c.icms, "brl"],
+    ["(-) DIFAL B2C (Destino)", c => -c.difalV, "brl"],
+    ["(-) PIS + COFINS Saída", c => -c.pisCof, "brl"],
+    ["(=) Receita Líquida de Vendas", c => c.receitaLiquida, "brl"],
+    ["(-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos)", c => -res.p.cmvLiquido, "brl"],
+    ["(-) Comissão Mercado Livre (" + fmtPct(res.p.comissao) + ")", c => -c.comissaoV, "brl"],
+    ["(-) Frete ML (>= R$ 79) / Taxa Fixa (< R$ 79)", c => -c.frete, "brl"],
+    ["(-) Despesa Fixa Operacional (" + fmtPct(res.p.despesaFixa) + ")", c => -c.despesaV, "brl"],
+    ["(=) LAIR (Lucro Antes IRPJ/CSLL)", c => c.lair, "brl"],
+    ["(-) IRPJ + CSLL (Lucro Real)", c => -c.ir, "brl"],
+    ["(=) Lucro Líquido Unitário (R$)", c => c.lucro, "brl"],
+    ["(=) Margem Líquida Real (%)", c => c.margem, "pct"],
+    ["Preço de Venda Sugerido p/ Margem Alvo (R$)", c => c.precoSugeridoAlvo, "brl"]
+  ];
+  return rows;
+}
+function renderDre(res){
+  const p = res.p;
+  const sugSP = res.sugeridoSP, sugFora = res.sugeridoFora;
+  const sugC1 = sugSP, sugC2 = sugFora, sugC3 = precoSugerido(p, p.mediasFora.inter, 0);
+  const sugC4 = ceil2(sugC1*p.wSP + sugC2*p.wFora);
+  const cols = [res.c1, res.c2, res.c3, res.c4];
+  cols[0].precoSugeridoAlvo = sugC1; cols[1].precoSugeridoAlvo = sugC2; cols[2].precoSugeridoAlvo = sugC3; cols[3].precoSugeridoAlvo = sugC4;
+  const body = $("dreBody"); body.innerHTML = "";
+  dreLinhas(res).forEach(([rotulo, fn, tipo]) => {
+    const tr = document.createElement("tr");
+    if (rotulo.indexOf("(=)") === 0) tr.className = "total";
+    const td0 = document.createElement("td"); td0.textContent = rotulo; tr.appendChild(td0);
+    cols.forEach(c => {
+      const td = document.createElement("td");
+      const v = fn(c);
+      td.textContent = tipo === "pct" ? fmtPct(v) : "R$ " + fmtBRL(v);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+function renderFinal(res){
+  const p = res.p;
+  const cards = [
+    ["Aquisição Bruta + IPI", "R$ " + fmtBRL(p.mercadoria + p.acessorios + p.ipiValor)],
+    ["Créditos Abatidos", "R$ " + fmtBRL(p.creditos)],
+    ["CMV Unitário Líquido (Custo Líquido Descontado os Créditos)", "R$ " + fmtBRL(p.cmvLiquido)],
+    ["Média de Preço de Venda Geral", "R$ " + fmtBRL(res.mediaGeral)],
+    ["Custos ML (Comissão + Frete)", "R$ " + fmtBRL(res.c4.comissaoV + res.c4.frete)],
+    ["Preço Ideal Compra Fornecedor", "R$ " + fmtBRL(res.ideal.ideal)],
+    ["Lucro Líquido SP", "R$ " + fmtBRL(res.c1.lucro)],
+    ["Lucro Líquido Consolidado Geral", "R$ " + fmtBRL(res.c4.lucro)]
+  ];
+  const grid = $("finalGrid"); grid.innerHTML = "";
+  cards.forEach(([lab, v]) => {
+    const d = document.createElement("div"); d.className = "final-card";
+    d.innerHTML = "<div class='label'>" + lab + "</div><div class='value'>" + v + "</div>";
+    grid.appendChild(d);
+  });
+  const L = [];
+  L.push("EXTRATO — CALCULADORA WORKSTATION — PRECIFICAÇÃO MERCADO LIVRE (LUCRO REAL)");
+  L.push("SKU: " + p.sku);
+  L.push("Valor Mercadoria Fornecedor: R$ " + fmtBRL(p.mercadoria) + " | Custos Acessórios: R$ " + fmtBRL(p.acessorios) + " | IPI: R$ " + fmtBRL(p.ipiValor));
+  L.push("Créditos — PIS: R$ " + fmtBRL(p.credPis) + " | COFINS: R$ " + fmtBRL(p.credCofins) + " | ICMS: R$ " + fmtBRL(p.credIcms) + " | Total: R$ " + fmtBRL(p.creditos));
+  L.push("(-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos): R$ " + fmtBRL(p.cmvLiquido));
+  L.push("Preço de Venda Sugerido (SP): R$ " + fmtBRL(res.sugeridoSP) + " | Preço Sugerido Fora SP (c/ DIFAL): R$ " + fmtBRL(res.sugeridoFora));
+  L.push("Média de Preço de Venda Geral: R$ " + fmtBRL(res.mediaGeral) + " (SP " + fmtPct(p.wSP*100) + " / Fora SP " + fmtPct(p.wFora*100) + ")");
+  L.push("Comissão ML: " + fmtPct(p.comissao) + " | Frete ML (Média Geral): R$ " + fmtBRL(res.freteMedia) + " | Despesa Fixa: " + fmtPct(p.despesaFixa));
+  L.push("Margem Líquida Média: " + fmtPct(res.c4.margem) + " | Lucro Líquido Consolidado Geral: R$ " + fmtBRL(res.c4.lucro));
+  L.push("Preço Ideal de Compra no Fornecedor: R$ " + fmtBRL(res.ideal.ideal) + " (CMV alvo: R$ " + fmtBRL(res.ideal.cmvAlvo) + ")");
+  L.push("Lucro Líquido SP: R$ " + fmtBRL(res.c1.lucro) + " | Lucro Líquido Fora SP c/ DIFAL: R$ " + fmtBRL(res.c2.lucro) + " | Lucro Líquido Fora SP sem DIFAL: R$ " + fmtBRL(res.c3.lucro));
+  L.push("Peso considerado: " + fmtBRL(p.pesoConsiderado) + " kg (físico " + fmtBRL(p.pesoFisico) + " kg / cubado " + fmtBRL(p.pesoCubado) + " kg) | Reputação: " + String(p.fatorRep).replace(".", ",") + "x");
+  $("boxExtratoTexto").value = L.join("\n");
+}
+function renderSimA(res){
+  const p = res.p;
+  const preco = val("inSimPrecoAnuncioML", 129.90);
+  const cen = [
+    { nome:"1. Venda Interna SP", icms:18, difal:0 },
+    { nome:"2. Fora SP — Média UFs c/ DIFAL", icms:p.mediasFora.inter, difal:p.mediasFora.difal },
+    { nome:"3. Fora SP — Sem DIFAL (B2B)", icms:p.mediasFora.inter, difal:0 },
+    { nome:"4. Consolidado Ponderado (Média Geral)", icms:null, difal:null }
+  ];
+  const body = $("simABody"); body.innerHTML = "";
+  const cardsEl = $("simACards"); cardsEl.innerHTML = "";
+  cen.forEach(c => {
+    let dre;
+    if (c.icms === null){ dre = dreConsolidado(p, preco); }
+    else { dre = dreCenario(p, preco, c.icms, c.difal); }
+    const r = idealFornecedor(p, preco, dre);
+    const diff = r.ideal - p.mercadoria;
+    const diffPct = p.mercadoria > 0 ? diff/p.mercadoria*100 : 0;
+    const tr = document.createElement("tr");
+    [c.nome, "R$ " + fmtBRL(r.cmvAlvo), "R$ " + fmtBRL(r.ideal), "R$ " + fmtBRL(diff), fmtPct(diffPct)].forEach(t => { const td=document.createElement("td"); td.textContent=t; tr.appendChild(td); });
+    body.appendChild(tr);
+    const card = document.createElement("div"); card.className = "final-card";
+    card.innerHTML = "<div class='label'>" + c.nome + "</div><div class='value'>R$ " + fmtBRL(r.ideal) + "</div><div class='muted'>CMV alvo R$ " + fmtBRL(r.cmvAlvo) + " • Diferença R$ " + fmtBRL(diff) + " (" + fmtPct(diffPct) + ")</div>";
+    cardsEl.appendChild(card);
+  });
+}
+function renderSimB(res){
+  const p = res.p;
+  const preco = val("inSimMargemPrecoAnuncio", 139.90);
+  const cen = [
+    { nome:"1. Venda Interna SP", icms:18, difal:0 },
+    { nome:"2. Fora SP — Média UFs c/ DIFAL", icms:p.mediasFora.inter, difal:p.mediasFora.difal },
+    { nome:"3. Fora SP — Sem DIFAL (B2B)", icms:p.mediasFora.inter, difal:0 },
+    { nome:"4. Consolidado Ponderado (Média Geral)", icms:null, difal:null }
+  ];
+  const body = $("simBBody"); body.innerHTML = "";
+  cen.forEach(c => {
+    const dre = c.icms === null ? dreConsolidado(p, preco) : dreCenario(p, preco, c.icms, c.difal);
+    const tr = document.createElement("tr");
+    [c.nome, "R$ " + fmtBRL(preco), fmtPct(dre.margem), "R$ " + fmtBRL(dre.lucro), "R$ " + fmtBRL(dre.lair)].forEach(t => { const td=document.createElement("td"); td.textContent=t; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+}
+function renderTabelas(res){
+  const p = res.p;
+  const fb = $("freteBody"); fb.innerHTML = "";
+  TABELA2_FRETE_ML.forEach(r => {
+    const tr = document.createElement("tr");
+    const td0 = document.createElement("td"); td0.textContent = r.rotulo; tr.appendChild(td0);
+    r.v.forEach(v => { const td=document.createElement("td"); td.textContent = "R$ " + fmtBRL(v); tr.appendChild(td); });
+    fb.appendChild(tr);
+  });
+  const ib = $("icmsBody"); ib.innerHTML = "";
+  const rowSP = document.createElement("tr");
+  ["SP","São Paulo","18,00%","18,00%","0,00%"].forEach(t => { const td=document.createElement("td"); td.textContent=t; rowSP.appendChild(td); });
+  ib.appendChild(rowSP);
+  UFS.forEach(u => {
+    const tr = document.createElement("tr");
+    [u.sigla, u.nome, fmtPct(u.interna), fmtPct(p.interDe(u)), fmtPct(p.difalDe(u))].forEach(t => { const td=document.createElement("td"); td.textContent=t; tr.appendChild(td); });
+    ib.appendChild(tr);
+  });
+}
+
+/* ---------- Gráficos interativos ---------- */
+let pizzaFatias = [];
+let barrasDados = [];
+function cssVar(nome){ return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
+function mostrarTooltip(html, x, y){
+  const t = $("chartTooltip");
+  t.innerHTML = html; t.style.display = "block";
+  const w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.min(window.innerWidth - w - 10, x + 14) + "px";
+  t.style.top = Math.max(8, y - h - 10) + "px";
+}
+function esconderTooltip(){ $("chartTooltip").style.display = "none"; }
+function desenharGraficosInterativos(){
+  const res = estadoGlobal.ultimoCalculo;
+  if (!res) return;
+  desenharPizza(res);
+  desenharBarras(res);
+}
+function desenharPizza(res){
+  const cv = $("chartPizza"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  const p = res.p, c = res.c1, preco = res.sugeridoSP;
+  const fatias = [
+    { nome:"(-) CMV Unitário Líquido (Custo Líquido Descontado os Créditos)", valor:p.cmvLiquido, cor:"#2563eb" },
+    { nome:"Comissão ML", valor:c.comissaoV, cor:"#eab308" },
+    { nome:"Frete ML / Taxa Fixa", valor:c.frete, cor:"#38bdf8" },
+    { nome:"ICMS SP", valor:c.icms, cor:"#f59e0b" },
+    { nome:"PIS + COFINS", valor:c.pisCof, cor:"#a855f7" },
+    { nome:"Despesa Fixa", valor:c.despesaV, cor:"#64748b" },
+    { nome:"IRPJ + CSLL", valor:c.ir, cor:"#ef4444" },
+    { nome:"Lucro Líquido", valor:c.lucro, cor:"#10b981" }
+  ];
+  const total = fatias.reduce((s,f)=>s+Math.max(0,f.valor),0) || 1;
+  const cx = W*0.36, cy = H/2, raio = Math.min(W,H)*0.36;
+  let ang = -Math.PI/2;
+  pizzaFatias = fatias.map(f => {
+    const frac = Math.max(0,f.valor)/total;
+    const a0 = ang, a1 = ang + frac*Math.PI*2; ang = a1;
+    return { ...f, a0, a1, pct: frac*100 };
+  });
+  const hover = cv._hoverIdx;
+  pizzaFatias.forEach((f,i) => {
+    const mid = (f.a0+f.a1)/2;
+    const off = (hover === i) ? 14 : 0;
+    const ox = Math.cos(mid)*off, oy = Math.sin(mid)*off;
+    ctx.beginPath(); ctx.moveTo(cx+ox, cy+oy);
+    ctx.arc(cx+ox, cy+oy, raio, f.a0, f.a1); ctx.closePath();
+    ctx.fillStyle = f.cor; ctx.fill();
+    ctx.strokeStyle = cssVar("--bg-body") || "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
+  });
+  ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
+  ctx.font = "bold 16px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Preço Sugerido SP: R$ " + fmtBRL(preco), cx, cy - 6);
+  ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = cssVar("--text-secondary") || "#cbd5e1";
+  ctx.fillText("Total das fatias: R$ " + fmtBRL(total), cx, cy + 16);
+  // Legenda
+  ctx.textAlign = "left"; ctx.font = "12px system-ui, sans-serif";
+  pizzaFatias.forEach((f,i) => {
+    const y = 30 + i*24;
+    ctx.fillStyle = f.cor; ctx.fillRect(W*0.66, y-10, 12, 12);
+    ctx.fillStyle = cssVar("--text-primary") || "#f8fafc";
+    ctx.fillText(f.nome.slice(0,42) + " — R$ " + fmtBRL(f.valor) + " (" + fmtPct(f.pct) + ")", W*0.66+18, y);
+  });
+  cv.onmousemove = (e) => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (cv.width / r.width);
+    const y = (e.clientY - r.top) * (cv.height / r.height);
+    const dx = x - cx, dy = y - cy;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist > raio + 16){ cv._hoverIdx = undefined; desenharPizza(res); esconderTooltip(); return; }
+    let a = Math.atan2(dy, dx); if (a < -Math.PI/2) a += Math.PI*2;
+    const idx = pizzaFatias.findIndex(f => a >= f.a0 && a < f.a1);
+    if (idx >= 0){
+      if (cv._hoverIdx !== idx){ cv._hoverIdx = idx; desenharPizza(res); }
+      const f = pizzaFatias[idx];
+      mostrarTooltip("<strong>" + f.nome + "</strong><br>Valor: R$ " + fmtBRL(f.valor) + "<br>Percentual: " + fmtPct(f.pct), e.clientX, e.clientY);
+    } else { cv._hoverIdx = undefined; esconderTooltip(); }
+  };
+  cv.onmouseleave = () => { cv._hoverIdx = undefined; desenharPizza(res); esconderTooltip(); };
+}
+function desenharBarras(res){
+  const cv = $("chartBarras"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  const p = res.p;
+  const itens = [{ sigla:"SP", nome:"São Paulo", preco: res.sugeridoSP, icms:18, difal:0 }];
+  res.sugeridosFora.forEach(x => itens.push({ sigla:x.uf.sigla, nome:x.uf.nome, preco:x.preco, icms:p.interDe(x.uf), difal:p.difalDe(x.uf) }));
+  const maxPreco = Math.max.apply(null, itens.map(i=>i.preco).concat([res.mediaGeral])) * 1.12;
+  const margem = { esq:46, dir:16, topo:24, base:H-44 };
+  const areaH = margem.base - margem.top;
+  const bw = Math.min(26, (W - margem.esq - margem.dir) / itens.length * 0.62);
+  const passo = (W - margem.esq - margem.dir) / itens.length;
+  barrasDados = itens.map((it,i) => {
+    const x = margem.esq + i*passo + (passo-bw)/2;
+    const carga = it.preco * (it.icms + it.difal)/100;
+    const baseV = it.preco - carga;
+    const hTotal = it.preco/maxPreco*areaH, hBase = baseV/maxPreco*areaH, hCarga = carga/maxPreco*areaH;
+    const yTop = margem.base - hTotal;
+    return { ...it, x, bw, yTop, hBase, hCarga, carga, baseV };
+  });
+  // Linha da média geral
+  const yMedia = margem.base - (res.mediaGeral/maxPreco)*areaH;
+  ctx.strokeStyle = "#ef4444"; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(margem.esq, yMedia); ctx.lineTo(W-margem.dir, yMedia); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#ef4444"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Média de Preço de Venda Geral: R$ " + fmtBRL(res.mediaGeral), margem.esq + 4, yMedia - 6);
+  barrasDados.forEach((b,i) => {
+    const hover = cv._hoverIdx === i;
+    ctx.fillStyle = hover ? "#1d4ed8" : "#2563eb";
+    ctx.fillRect(b.x, b.yTop + b.hCarga, b.bw, b.hBase);
+    ctx.fillStyle = hover ? "#d97706" : "#f59e0b";
+    ctx.fillRect(b.x, b.yTop, b.bw, b.hCarga);
+    ctx.fillStyle = cssVar("--text-secondary") || "#cbd5e1";
+    ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(b.sigla, b.x + b.bw/2, margem.base + 14);
+    ctx.fillText("R$ " + fmtBRL(b.preco), b.x + b.bw/2, b.yTop - 5);
+  });
+  ctx.fillStyle = cssVar("--text-muted") || "#94a3b8"; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Azul = Base Produto + ML + Margem  •  Âmbar = Carga Tributária ICMS + DIFAL", margem.esq, H - 12);
+  cv.onmousemove = (e) => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (cv.width / r.width);
+    const y = (e.clientY - r.top) * (cv.height / r.height);
+    const idx = barrasDados.findIndex(b => x >= b.x && x <= b.x + b.bw && y >= b.yTop - 8 && y <= margem.base);
+    if (idx >= 0){
+      if (cv._hoverIdx !== idx){ cv._hoverIdx = idx; desenharBarras(res); }
+      const b = barrasDados[idx];
+      const dreUf = dreCenario(p, res.mediaGeral, b.icms, b.difal);
+      mostrarTooltip("<strong>" + b.sigla + " — " + b.nome + "</strong><br>Alíquota Interna: " + fmtPct(b.sigla==="SP" ? 18 : (UFS.find(u=>u.sigla===b.sigla)||{interna:18}).interna) + "<br>Interestadual SP: " + fmtPct(b.icms) + "<br>DIFAL: " + fmtPct(b.difal) + "<br>Carga ICMS + DIFAL (R$): R$ " + fmtBRL(b.carga) + "<br>Preço Sugerido na UF (R$): R$ " + fmtBRL(b.preco) + "<br>Margem Líquida na Média Geral (%): " + fmtPct(dreUf.margem), e.clientX, e.clientY);
+    } else { if (cv._hoverIdx !== undefined){ cv._hoverIdx = undefined; desenharBarras(res); } esconderTooltip(); }
+  };
+  cv.onmouseleave = () => { cv._hoverIdx = undefined; desenharBarras(res); esconderTooltip(); };
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(pn => pn.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "tab-charts") desenharGraficosInterativos();
+  });
+});
+$("themeSelector").addEventListener("change", (e) => {
+  document.documentElement.setAttribute("data-theme", e.target.value);
+  desenharGraficosInterativos();
+});
+$("btnCalcular").addEventListener("click", () => calcularTudo(true));
+$("btnCopiarExtrato").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("boxExtratoTexto").value); }
+  catch(e){ $("boxExtratoTexto").select(); document.execCommand("copy"); }
+  const t = $("toast"); t.textContent = "📋 Extrato copiado!"; t.style.display = "block";
+  setTimeout(()=>{ t.style.display = "none"; t.textContent = "✅ Cálculo atualizado!"; }, 2200);
+});
+document.querySelectorAll("#comissaoBtns button").forEach(b => {
+  b.addEventListener("click", () => { $("inComissao").value = String(b.dataset.comissao).replace(".", ","); calcularTudo(false); });
+});
+$("btnMarcarTodos").addEventListener("click", () => { UFS.forEach(u => estadoGlobal.ufSelecionadas[u.sigla]=true); calcularTudo(false); });
+$("btnDesmarcarTodos").addEventListener("click", () => { UFS.forEach(u => estadoGlobal.ufSelecionadas[u.sigla]=false); calcularTudo(false); });
+$("btnSulSudeste").addEventListener("click", () => { UFS.forEach(u => estadoGlobal.ufSelecionadas[u.sigla] = (u.inter === 12)); calcularTudo(false); });
+$("btnNNeCoEs").addEventListener("click", () => { UFS.forEach(u => estadoGlobal.ufSelecionadas[u.sigla] = (u.inter === 7)); calcularTudo(false); });
+let pondLock = false;
+$("inPondSP").addEventListener("input", () => {
+  if (pondLock) return; pondLock = true;
+  const v = parseBr($("inPondSP").value, 25);
+  $("inPondFora").value = fmtBRL(100 - v);
+  pondLock = false; calcularTudo(false);
+});
+$("inPondFora").addEventListener("input", () => {
+  if (pondLock) return; pondLock = true;
+  const v = parseBr($("inPondFora").value, 75);
+  $("inPondSP").value = fmtBRL(100 - v);
+  pondLock = false; calcularTudo(false);
+});
+document.querySelectorAll("input, select").forEach(el => {
+  if (["inPondSP","inPondFora","themeSelector","selReputacao"].includes(el.id)) {
+    if (el.id === "selReputacao") el.addEventListener("change", () => calcularTudo(false));
+    return;
+  }
+  el.addEventListener("input", () => calcularTudo(false));
+  el.addEventListener("change", () => calcularTudo(false));
+});
+calcularTudo(false);
+</script>
+</body>
+</html>
